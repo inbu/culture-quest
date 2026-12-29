@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Culture Quest — Explore the world</title>
+  <meta name="description" content="Discover cultures, traditions, food and stories through articles and playful challenges.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Culture Quest home">
+      <span class="brand-mark" aria-hidden="true">CQ</span>
+      <span>Culture Quest</span>
+    </a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a class="active" href="#home">Home</a>
+      <a href="#explore">Explore</a>
+      <a href="#games">Games</a>
+      <a href="#stories">Stories</a>
+    </nav>
+    <button class="profile-button" type="button" aria-label="Open profile">
+      <span>JD</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> Your journey begins here</p>
+        <h1>Explore cultures.<br><em>Expand your world.</em></h1>
+        <p class="hero-text">Discover traditions, meet new perspectives, and turn curiosity into knowledge through stories and games.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#explore">Start exploring <span>→</span></a>
+          <button class="button button-soft" id="addArticleHero" type="button">+ Add an article</button>
+        </div>
+      </div>
+      <div class="hero-art" aria-label="A collage of cultural traditions">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="arch arch-left">
+          <img src="https://images.unsplash.com/photo-1528164344705-47542687000d?auto=format&fit=crop&w=600&q=85" alt="Traditional Japanese pagoda and landscape">
+        </div>
+        <div class="arch arch-center">
+          <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=700&q=85" alt="Temple and cultural landscape in Bali">
+        </div>
+        <div class="arch arch-right">
+          <img src="https://images.unsplash.com/photo-1524498250077-390f9e378fc0?auto=format&fit=crop&w=600&q=85" alt="Colorful cultural architecture around the world">
+        </div>
+        <div class="hero-badge">
+          <strong>180+</strong>
+          <span>cultures to discover</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section explore-section" id="explore">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span></span> Explore</p>
+          <h2>What are you curious about?</h2>
+        </div>
+        <button class="text-button" id="addArticleSection" type="button">+ Add your article</button>
+      </div>
+
+      <div class="topic-grid">
+        <button class="topic-card" data-topic="Traditions" type="button">
+          <span class="topic-icon coral">✦</span>
+          <span><strong>Traditions</strong><small>Festivals & rituals</small></span>
+          <span class="topic-arrow">→</span>
+        </button>
+        <button class="topic-card" data-topic="Food" type="button">
+          <span class="topic-icon yellow">◉</span>
+          <span><strong>Food & cuisine</strong><small>Tastes around the world</small></span>
+          <span class="topic-arrow">→</span>
+        </button>
+        <button class="topic-card" data-topic="Art" type="button">
+          <span class="topic-icon blue">◆</span>
+          <span><strong>Arts & craft</strong><small>Creative expressions</small></span>
+          <span class="topic-arrow">→</span>
+        </button>
+        <button class="topic-card" data-topic="People" type="button">
+          <span class="topic-icon green">●</span>
+          <span><strong>People & language</strong><small>Stories that connect us</small></span>
+          <span class="topic-arrow">→</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="section games-section" id="games">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span></span> Learn by playing</p>
+          <h2>Culture games</h2>
+        </div>
+        <a class="text-button" href="#gameGrid">View all games →</a>
+      </div>
+
+      <div class="game-grid" id="gameGrid">
+        <article class="game-card game-featured">
+          <div class="game-pattern"></div>
+          <div class="game-card-content">
+            <span class="game-label">Flip cards</span>
+            <h3>Culture<br>Flip</h3>
+            <p>Match traditions with the places they belong to.</p>
+            <button class="game-button" type="button" data-game="flip">Play now <span>→</span></button>
+          </div>
+        </article>
+
+        <article class="game-card game-trivia">
+          <div class="globe" aria-hidden="true"><span>Q</span></div>
+          <div class="game-card-content">
+            <span class="game-label">Quick quiz</span>
+            <h3>World<br>Trivia</h3>
+            <p>How much do you really know?</p>
+            <button class="game-button" type="button" data-game="quiz">Start quiz <span>→</span></button>
+          </div>
+        </article>
+
+        <article class="game-card game-match">
+          <div class="map-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="game-card-content">
+            <span class="game-label">Map challenge</span>
+            <h3>Place<br>It!</h3>
+            <p>Pin cultures on the world map.</p>
+            <button class="game-button" type="button" data-game="match">Find locations <span>→</span></button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section stories-section" id="stories">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span></span> Fresh perspectives</p>
+          <h2>Stories from around the world</h2>
+        </div>
+      </div>
+      <div class="story-grid" id="storyGrid">
+        <article class="story-card">
+          <img src="https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=800&q=85" alt="African culture and landscape">
+          <div class="story-meta"><span>FASHION</span><span>6 min read</span></div>
+          <h3>What clothing tells us about identity</h3>
+        </article>
+        <article class="story-card">
+          <img src="https://images.unsplash.com/photo-1530789253388-582c481c54b0?auto=format&fit=crop&w=800&q=85" alt="Travelers discovering traditions around the world">
+          <div class="story-meta"><span>TRADITIONS</span><span>4 min read</span></div>
+          <h3>Celebrations that bring communities together</h3>
+        </article>
+        <article class="story-card">
+          <img src="https://images.unsplash.com/photo-1499856871958-5b9627545d1a?auto=format&fit=crop&w=800&q=85" alt="European cultural street and architecture">
+          <div class="story-meta"><span>EVERYDAY LIFE</span><span>5 min read</span></div>
+          <h3>The everyday rituals that shape us</h3>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="articleModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="articleTitle">
+      <button class="modal-close" type="button" aria-label="Close">×</button>
+      <p class="eyebrow"><span></span> Share knowledge</p>
+      <h2 id="articleTitle">Add an article</h2>
+      <form id="articleForm">
+        <label>Article title<input name="title" required placeholder="A story worth sharing"></label>
+        <label>Category<select name="category"><option>Traditions</option><option>Food & cuisine</option><option>Arts & craft</option><option>People & language</option></select></label>
+        <label>Your article<textarea name="body" required rows="5" placeholder="Tell us what makes this culture unique..."></textarea></label>
+        <button class="button button-primary" type="submit">Publish article <span>→</span></button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="gameModal" aria-hidden="true">
+    <div class="modal game-modal" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
+      <button class="modal-close" type="button" aria-label="Close">×</button>
+      <p class="eyebrow"><span></span> Mini challenge</p>
+      <h2 id="gameTitle">Culture Flip</h2>
+      <div id="gameContent"></div>
+    </div>
+  </div>
+
+  <footer>
+    <a class="brand" href="#"><span class="brand-mark">CQ</span><span>Culture Quest</span></a>
+    <p>Curiosity makes the world feel closer.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
