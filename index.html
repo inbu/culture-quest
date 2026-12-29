@@ -192,6 +192,8 @@
       <form id="articleForm">
         <label>Article title<input name="title" required placeholder="A story worth sharing"></label>
         <label>Category<select name="category"><option>Traditions</option><option>Food & cuisine</option><option>Arts & craft</option><option>People & language</option></select></label>
+        <label>Image upload<input name="imageFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <label>Or image URL<input name="imageUrl" type="url" placeholder="https://example.com/culture.jpg"></label>
         <label>Your article<textarea name="body" required rows="5" placeholder="Tell us what makes this culture unique..."></textarea></label>
         <button class="button button-primary" type="submit">Publish article <span>→</span></button>
       </form>
@@ -203,6 +205,7 @@
       <button class="modal-close" type="button" aria-label="Close">×</button>
       <p class="eyebrow"><span></span> <span id="readerCategory">Story</span></p>
       <h2 id="readerTitle"></h2>
+      <img id="readerImage" class="reader-image" alt="" hidden>
       <p class="reader-body" id="readerBody"></p>
       <button class="button button-primary" id="editArticleButton" type="button">Edit article <span>→</span></button>
     </div>

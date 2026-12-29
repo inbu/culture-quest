@@ -5,6 +5,9 @@ const loginModal = document.getElementById('loginModal');
 const profileButton = document.getElementById('profileButton');
 const adminPanel = document.getElementById('adminPanel');
 const pendingArticles = document.getElementById('pendingArticles');
+const loginForm = document.getElementById('loginForm');
+const loginError = document.getElementById('loginError');
+const articleForm = document.getElementById('articleForm');
 
 let activeArticleCard = null;
 let editingArticleCard = null;
@@ -52,16 +55,25 @@ document.addEventListener('keydown', event => {
 });
 
 // Publishing a community article
-const articleForm = document.getElementById('articleForm');
-articleForm.addEventListener('submit', event => {
-  if (editingArticleCard) return;
+articleForm.addEventListener('submit', async event => {
   event.preventDefault();
+  if (editingArticleCard) return;
   const data = new FormData(articleForm);
+  const imageFile = data.get('imageFile');
+  let image = data.get('imageUrl').trim();
+  if (!image && imageFile && imageFile.size) {
+    if (imageFile.size > 4 * 1024 * 1024) {
+      alert('Please choose an image smaller than 4 MB.');
+      return;
+    }
+    image = await readImageFile(imageFile);
+  }
   const submission = {
     id: Date.now().toString(),
     title: data.get('title').trim(),
     category: data.get('category'),
     body: data.get('body').trim(),
+    image,
     status: 'pending'
   };
   pending.push(submission);
@@ -73,14 +85,17 @@ articleForm.addEventListener('submit', event => {
 });
 
 function updateLoginUI() {
-  profileButton.querySelector('span').textContent = isAdmin ? 'Admin' : 'Login';
+  profileButton.querySelector('span').textContent = isAdmin ? 'Logout' : 'Login';
+  profileButton.setAttribute('aria-label', isAdmin ? 'Log out' : 'Open account login');
   adminPanel.hidden = !isAdmin;
   if (isAdmin) renderPendingArticles();
 }
 
 profileButton.addEventListener('click', () => {
   if (isAdmin) {
-    adminPanel.scrollIntoView({ behavior: 'smooth' });
+    isAdmin = false;
+    sessionStorage.removeItem('cultureQuestAdmin');
+    updateLoginUI();
   } else {
     openModal(loginModal);
   }
@@ -103,6 +118,7 @@ function renderPendingArticles() {
     const card = document.createElement('article');
     card.className = 'pending-card';
     card.innerHTML = `
+      ${article.image ? `<img src="${escapeHtml(article.image)}" alt="">` : ''}
       <span class="game-label" style="color:#777;border-color:#ccc">${escapeHtml(article.category)}</span>
       <h3>${escapeHtml(article.title)}</h3>
       <p>${escapeHtml(article.body)}</p>
@@ -141,12 +157,22 @@ function createApprovedCard(article) {
   card.className = 'story-card';
   card.dataset.category = article.category;
   card.dataset.body = article.body;
-  card.innerHTML = `
-    <div style="height:220px;border-radius:4px;background:#e4b75c;display:grid;place-items:center;font:800 42px 'Manrope';color:#fff">${escapeHtml(article.category[0])}</div>
-    <div class="story-meta"><span>${escapeHtml(article.category.toUpperCase())}</span><span>COMMUNITY</span></div>
-    <h3>${escapeHtml(article.title)}</h3>`;
+  card.dataset.image = article.image || '';
+  card.dataset.id = article.id || '';
+  card.innerHTML = article.image
+    ? `<img src="${escapeHtml(article.image)}" alt="${escapeHtml(article.title)}"><div class="story-meta"><span>${escapeHtml(article.category.toUpperCase())}</span><span>COMMUNITY</span></div><h3>${escapeHtml(article.title)}</h3>`
+    : `<div style="height:220px;border-radius:4px;background:#e4b75c;display:grid;place-items:center;font:800 42px 'Manrope';color:#fff">${escapeHtml(article.category[0])}</div><div class="story-meta"><span>${escapeHtml(article.category.toUpperCase())}</span><span>COMMUNITY</span></div><h3>${escapeHtml(article.title)}</h3>`;
   document.getElementById('storyGrid').prepend(card);
   bindStoryCard(card);
+}
+
+function readImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
 
 function escapeHtml(value) {
@@ -288,6 +314,11 @@ function bindStoryCard(card) {
     document.getElementById('readerTitle').textContent = card.querySelector('h3').textContent;
     document.getElementById('readerBody').textContent = card.dataset.body || 'This article is available as a story preview. Administrators can add or edit full article content.';
     document.getElementById('editArticleButton').hidden = !isAdmin;
+    const readerImage = document.getElementById('readerImage');
+    const image = card.dataset.image || card.querySelector('img')?.src || '';
+    readerImage.src = image;
+    readerImage.alt = card.querySelector('h3')?.textContent || 'Article image';
+    readerImage.hidden = !image;
     openModal(readerModal);
   });
 }
@@ -295,6 +326,7 @@ function bindStoryCard(card) {
 // Existing stories are readable, but only administrators can edit.
 document.querySelectorAll('.story-card').forEach((card, index) => {
   card.dataset.category = card.querySelector('.story-meta span')?.textContent || 'Culture';
+  card.dataset.image = card.querySelector('img')?.src || '';
   card.dataset.body = [
     'Clothing is more than fashion. Across cultures, textiles, patterns and ceremonial dress communicate history, belonging and identity.',
     'Celebrations preserve shared memories and bring generations together through music, food, ritual and community.',
@@ -311,22 +343,80 @@ document.getElementById('editArticleButton').addEventListener('click', () => {
   document.querySelector('[name="title"]').value = activeArticleCard.querySelector('h3').textContent;
   document.querySelector('[name="category"]').value = activeArticleCard.dataset.category || 'Traditions';
   document.querySelector('[name="body"]').value = activeArticleCard.dataset.body || '';
+  document.querySelector('[name="imageUrl"]').value = activeArticleCard.dataset.image && !activeArticleCard.dataset.image.startsWith('data:') ? activeArticleCard.dataset.image : '';
   editingArticleCard = activeArticleCard;
   document.getElementById('articleTitle').textContent = 'Edit article';
   openModal(articleModal);
 });
 
 // Editing an approved article is an admin-only action.
-articleForm.addEventListener('submit', event => {
+articleForm.addEventListener('submit', async event => {
   if (!isAdmin || !editingArticleCard) return;
   event.preventDefault();
   const data = new FormData(articleForm);
-  editingArticleCard.querySelector('h3').textContent = data.get('title').trim();
-  editingArticleCard.dataset.category = data.get('category');
-  editingArticleCard.dataset.body = data.get('body').trim();
-  editingArticleCard.querySelector('.story-meta span').textContent = data.get('category').toUpperCase();
+  const title = data.get('title').trim();
+  const category = data.get('category');
+  const body = data.get('body').trim();
+  const imageFile = data.get('imageFile');
+  let image = data.get('imageUrl').trim();
+  if (imageFile && imageFile.size) {
+    if (imageFile.size > 4 * 1024 * 1024) {
+      alert('Please choose an image smaller than 4 MB.');
+      return;
+    }
+    image = await readImageFile(imageFile);
+  }
+  editingArticleCard.querySelector('h3').textContent = title;
+  editingArticleCard.dataset.category = category;
+  editingArticleCard.dataset.body = body;
+  editingArticleCard.dataset.image = image;
+  editingArticleCard.querySelector('.story-meta span').textContent = category.toUpperCase();
+
+  const existingImage = editingArticleCard.querySelector('img');
+  if (image) {
+    if (existingImage) {
+      existingImage.src = image;
+      existingImage.alt = title;
+    } else {
+      const imageElement = document.createElement('img');
+      imageElement.src = image;
+      imageElement.alt = title;
+      editingArticleCard.prepend(imageElement);
+    }
+  } else if (existingImage) {
+    existingImage.remove();
+  }
+
+  if (editingArticleCard.dataset.id) {
+    const approved = JSON.parse(localStorage.getItem('cultureQuestApproved') || '[]');
+    const index = approved.findIndex(article => article.id === editingArticleCard.dataset.id);
+    if (index >= 0) {
+      approved[index] = { ...approved[index], title, category, body, image };
+      localStorage.setItem('cultureQuestApproved', JSON.stringify(approved));
+    }
+  }
+
   articleForm.reset();
   document.getElementById('articleTitle').textContent = 'Add an article';
   editingArticleCard = null;
   closeModal(articleModal);
+});
+
+loginForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const data = new FormData(loginForm);
+  const username = data.get('username').trim().toLowerCase();
+  const password = data.get('password');
+
+  if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+    isAdmin = true;
+    sessionStorage.setItem('cultureQuestAdmin', 'true');
+    loginForm.reset();
+    loginError.hidden = true;
+    closeModal(loginModal);
+    updateLoginUI();
+    adminPanel.scrollIntoView({ behavior: 'smooth' });
+  } else {
+    loginError.hidden = false;
+  }
 });

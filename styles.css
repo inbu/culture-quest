@@ -96,6 +96,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .modal label { display:grid; gap:7px; font-size:13px; font-weight:700; }
 .modal input,.modal textarea,.modal select { width:100%; border:1px solid var(--line); border-radius:5px; background:white; padding:12px; outline:none; }
 .modal input:focus,.modal textarea:focus,.modal select:focus { border-color:var(--coral); }
+.modal input[type="file"] { padding: 9px; }
 
 .game-modal { text-align:center; }.game-modal .eyebrow { justify-content:center; }.game-modal .eyebrow span { display:none; }
 .flip-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
@@ -109,6 +110,7 @@ footer p { color:#88878a; }
 .article-reader { text-align: left; }
 .article-reader .eyebrow span:last-child { color: #88878a; }
 .reader-body { color: #62636a; font-size: 16px; line-height: 1.75; white-space: pre-wrap; margin: 0 0 24px; }
+.reader-image { width: 100%; max-height: 320px; object-fit: cover; border-radius: 7px; margin: 0 0 20px; }
 
 .auth-form { display: grid; gap: 16px; }
 .auth-error { color: #b44d3d; margin: 0; }
