@@ -1,5 +1,20 @@
 const articleModal = document.getElementById('articleModal');
 const gameModal = document.getElementById('gameModal');
+const readerModal = document.getElementById('readerModal');
+const loginModal = document.getElementById('loginModal');
+const profileButton = document.getElementById('profileButton');
+const adminPanel = document.getElementById('adminPanel');
+const pendingArticles = document.getElementById('pendingArticles');
+
+let activeArticleCard = null;
+let editingArticleCard = null;
+
+// Demo credentials for the static GitHub Pages build.
+// Production deployments should replace this with server-side authentication.
+const ADMIN_USERNAME = 'admin';
+const ADMIN_PASSWORD = 'Culture2026!';
+let isAdmin = sessionStorage.getItem('cultureQuestAdmin') === 'true';
+let pending = JSON.parse(localStorage.getItem('cultureQuestPending') || '[]');
 
 function openModal(modal) {
   modal.classList.add('open');
@@ -31,27 +46,108 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
     closeModal(articleModal);
     closeModal(gameModal);
+    closeModal(readerModal);
+    closeModal(loginModal);
   }
 });
 
 // Publishing a community article
 const articleForm = document.getElementById('articleForm');
 articleForm.addEventListener('submit', event => {
+  if (editingArticleCard) return;
   event.preventDefault();
   const data = new FormData(articleForm);
-  const title = data.get('title').trim();
-  const category = data.get('category');
-  const card = document.createElement('article');
-  card.className = 'story-card';
-  card.innerHTML = `
-    <div style="height:220px;border-radius:4px;background:#e4b75c;display:grid;place-items:center;font:800 42px 'Manrope';color:#fff">${category[0]}</div>
-    <div class="story-meta"><span>${category.toUpperCase()}</span><span>COMMUNITY</span></div>
-    <h3>${escapeHtml(title)}</h3>`;
-  document.getElementById('storyGrid').prepend(card);
+  const submission = {
+    id: Date.now().toString(),
+    title: data.get('title').trim(),
+    category: data.get('category'),
+    body: data.get('body').trim(),
+    status: 'pending'
+  };
+  pending.push(submission);
+  localStorage.setItem('cultureQuestPending', JSON.stringify(pending));
   articleForm.reset();
   closeModal(articleModal);
-  document.getElementById('stories').scrollIntoView({ behavior: 'smooth' });
+  alert('Article submitted! It will appear after an administrator approves it.');
+  if (isAdmin) updateLoginUI();
 });
+
+function updateLoginUI() {
+  profileButton.querySelector('span').textContent = isAdmin ? 'Admin' : 'Login';
+  adminPanel.hidden = !isAdmin;
+  if (isAdmin) renderPendingArticles();
+}
+
+profileButton.addEventListener('click', () => {
+  if (isAdmin) {
+    adminPanel.scrollIntoView({ behavior: 'smooth' });
+  } else {
+    openModal(loginModal);
+  }
+});
+
+document.getElementById('logoutButton').addEventListener('click', () => {
+  isAdmin = false;
+  sessionStorage.removeItem('cultureQuestAdmin');
+  updateLoginUI();
+});
+
+function renderPendingArticles() {
+  if (!pending.length) {
+    pendingArticles.innerHTML = '<p>No articles are waiting for review.</p>';
+    return;
+  }
+
+  pendingArticles.innerHTML = '';
+  pending.forEach(article => {
+    const card = document.createElement('article');
+    card.className = 'pending-card';
+    card.innerHTML = `
+      <span class="game-label" style="color:#777;border-color:#ccc">${escapeHtml(article.category)}</span>
+      <h3>${escapeHtml(article.title)}</h3>
+      <p>${escapeHtml(article.body)}</p>
+      <div class="pending-actions">
+        <button class="approve-button" type="button" data-action="approve" data-id="${article.id}">Approve</button>
+        <button class="reject-button" type="button" data-action="reject" data-id="${article.id}">Reject</button>
+      </div>`;
+    pendingArticles.appendChild(card);
+  });
+}
+
+pendingArticles.addEventListener('click', event => {
+  const button = event.target.closest('[data-action]');
+  if (!button || !isAdmin) return;
+  const id = button.dataset.id;
+  const article = pending.find(item => item.id === id);
+  if (!article) return;
+
+  if (button.dataset.action === 'approve') {
+    addApprovedArticle(article);
+  }
+  pending = pending.filter(item => item.id !== id);
+  localStorage.setItem('cultureQuestPending', JSON.stringify(pending));
+  renderPendingArticles();
+});
+
+function addApprovedArticle(article) {
+  const approved = JSON.parse(localStorage.getItem('cultureQuestApproved') || '[]');
+  approved.push(article);
+  localStorage.setItem('cultureQuestApproved', JSON.stringify(approved));
+  createApprovedCard(article);
+}
+
+function createApprovedCard(article) {
+  const card = document.createElement('article');
+  card.className = 'story-card';
+  card.dataset.category = article.category;
+  card.dataset.body = article.body;
+  card.innerHTML = `
+    <div style="height:220px;border-radius:4px;background:#e4b75c;display:grid;place-items:center;font:800 42px 'Manrope';color:#fff">${escapeHtml(article.category[0])}</div>
+    <div class="story-meta"><span>${escapeHtml(article.category.toUpperCase())}</span><span>COMMUNITY</span></div>
+    <h3>${escapeHtml(article.title)}</h3>`;
+  document.getElementById('storyGrid').prepend(card);
+  bindStoryCard(card);
+}
 
 function escapeHtml(value) {
   const span = document.createElement('span');
@@ -59,15 +155,7 @@ function escapeHtml(value) {
   return span.innerHTML;
 }
 
-// Topic cards provide a lightweight category filter experience
-const topicCards = document.querySelectorAll('.topic-card');
-topicCards.forEach(card => {
-  card.addEventListener('click', () => {
-    topicCards.forEach(item => item.style.borderColor = '');
-    card.style.borderColor = '#ee745f';
-    document.getElementById('stories').scrollIntoView({ behavior: 'smooth' });
-  });
-});
+updateLoginUI();
 
 const gameTitle = document.getElementById('gameTitle');
 const gameContent = document.getElementById('gameContent');
@@ -191,3 +279,54 @@ function startMatch() {
   }
   render();
 }
+
+// Story reading and editing
+function bindStoryCard(card) {
+  card.addEventListener('click', () => {
+    activeArticleCard = card;
+    document.getElementById('readerCategory').textContent = card.dataset.category || card.querySelector('.story-meta span')?.textContent || 'Story';
+    document.getElementById('readerTitle').textContent = card.querySelector('h3').textContent;
+    document.getElementById('readerBody').textContent = card.dataset.body || 'This article is available as a story preview. Administrators can add or edit full article content.';
+    document.getElementById('editArticleButton').hidden = !isAdmin;
+    openModal(readerModal);
+  });
+}
+
+// Existing stories are readable, but only administrators can edit.
+document.querySelectorAll('.story-card').forEach((card, index) => {
+  card.dataset.category = card.querySelector('.story-meta span')?.textContent || 'Culture';
+  card.dataset.body = [
+    'Clothing is more than fashion. Across cultures, textiles, patterns and ceremonial dress communicate history, belonging and identity.',
+    'Celebrations preserve shared memories and bring generations together through music, food, ritual and community.',
+    'Everyday customs reveal how people build meaning through the ways they welcome guests, share meals and mark time.'
+  ][index] || '';
+  bindStoryCard(card);
+});
+
+JSON.parse(localStorage.getItem('cultureQuestApproved') || '[]').forEach(createApprovedCard);
+
+document.getElementById('editArticleButton').addEventListener('click', () => {
+  if (!isAdmin || !activeArticleCard) return;
+  closeModal(readerModal);
+  document.querySelector('[name="title"]').value = activeArticleCard.querySelector('h3').textContent;
+  document.querySelector('[name="category"]').value = activeArticleCard.dataset.category || 'Traditions';
+  document.querySelector('[name="body"]').value = activeArticleCard.dataset.body || '';
+  editingArticleCard = activeArticleCard;
+  document.getElementById('articleTitle').textContent = 'Edit article';
+  openModal(articleModal);
+});
+
+// Editing an approved article is an admin-only action.
+articleForm.addEventListener('submit', event => {
+  if (!isAdmin || !editingArticleCard) return;
+  event.preventDefault();
+  const data = new FormData(articleForm);
+  editingArticleCard.querySelector('h3').textContent = data.get('title').trim();
+  editingArticleCard.dataset.category = data.get('category');
+  editingArticleCard.dataset.body = data.get('body').trim();
+  editingArticleCard.querySelector('.story-meta span').textContent = data.get('category').toUpperCase();
+  articleForm.reset();
+  document.getElementById('articleTitle').textContent = 'Add an article';
+  editingArticleCard = null;
+  closeModal(articleModal);
+});
