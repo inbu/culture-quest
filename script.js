@@ -17,6 +17,18 @@ let editingArticleCard = null;
 const ADMIN_USERNAME = 'admin';
 const ADMIN_PASSWORD = 'Culture2026!';
 let isAdmin = sessionStorage.getItem('cultureQuestAdmin') === 'true';
+const urlParams = new URLSearchParams(window.location.search);
+const urlUsername = (urlParams.get('username') || '').trim().toLowerCase();
+const urlPassword = urlParams.get('password') || '';
+
+if (!isAdmin && urlUsername === ADMIN_USERNAME && urlPassword === ADMIN_PASSWORD) {
+  isAdmin = true;
+  sessionStorage.setItem('cultureQuestAdmin', 'true');
+  const cleanUrl = window.location.pathname + window.location.hash;
+  window.history.replaceState({}, document.title, cleanUrl);
+  setTimeout(() => adminPanel.scrollIntoView({ behavior: 'smooth' }), 300);
+}
+
 let pending = JSON.parse(localStorage.getItem('cultureQuestPending') || '[]');
 
 function openModal(modal) {
