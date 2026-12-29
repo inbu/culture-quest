@@ -210,13 +210,20 @@ document.querySelectorAll('[data-game]').forEach(button => {
 
 function startFlip() {
   gameTitle.textContent = 'Culture Flip';
-  const pairs = ['Japan', 'Tea', 'Mexico', 'Fiesta', 'India', 'Diwali', 'Ethiopia', 'Coffee'];
-  const shuffled = [...pairs].sort(() => Math.random() - 0.5);
+  const pairPool = [
+    ['Japan', 'Tea'], ['Mexico', 'Fiesta'], ['India', 'Diwali'],
+    ['Ethiopia', 'Coffee'], ['Greece', 'Olives'], ['Brazil', 'Carnival'],
+    ['Egypt', 'Pyramids'], ['Morocco', 'Mint Tea'], ['China', 'Calligraphy'],
+    ['France', 'Croissant'], ['Kenya', 'Safari'], ['Thailand', 'Songkran']
+  ];
+  const selectedPairs = randomSample(pairPool, 4);
+  const cards = shuffled(selectedPairs.flat());
   gameContent.innerHTML = `<p>Find the cards that connect.</p><div class="flip-grid"></div><p id="flipStatus"></p>`;
   const grid = gameContent.querySelector('.flip-grid');
   let openCard = null;
   let score = 0;
-  shuffled.forEach(text => {
+
+  cards.forEach(text => {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'flip-card';
@@ -227,24 +234,24 @@ function startFlip() {
       card.textContent = text;
       if (!openCard) {
         openCard = card;
+        return;
+      }
+
+      const isMatch = selectedPairs.some(pair =>
+        pair.includes(openCard.textContent) && pair.includes(text)
+      );
+      if (isMatch) {
+        score++;
+        document.getElementById('flipStatus').textContent = `Matched ${score} pair${score === 1 ? '' : 's'}!`;
+        openCard = null;
+        if (score === 4) document.getElementById('flipStatus').textContent = 'Amazing — you found every culture pair!';
       } else {
-        const related = {
-          Japan: 'Tea', Tea: 'Japan', Mexico: 'Fiesta', Fiesta: 'Mexico',
-          India: 'Diwali', Diwali: 'India', Ethiopia: 'Coffee', Coffee: 'Ethiopia'
-        };
-        if (related[openCard.textContent] === text) {
-          score += 1;
-          document.getElementById('flipStatus').textContent = `Matched ${score} pair${score === 1 ? '' : 's'}!`;
-          openCard = null;
-          if (score === 4) document.getElementById('flipStatus').textContent = 'Amazing — you found every culture pair!';
-        } else {
-          const first = openCard;
-          setTimeout(() => {
-            first.classList.remove('revealed'); first.textContent = '?';
-            card.classList.remove('revealed'); card.textContent = '?';
-          }, 700);
-          openCard = null;
-        }
+        const first = openCard;
+        setTimeout(() => {
+          first.classList.remove('revealed'); first.textContent = '?';
+          card.classList.remove('revealed'); card.textContent = '?';
+        }, 700);
+        openCard = null;
       }
     });
     grid.appendChild(card);
@@ -253,18 +260,26 @@ function startFlip() {
 
 function startQuiz() {
   gameTitle.textContent = 'World Trivia';
-  const questions = [
+  const questionPool = [
     { q: 'Where did the ancient art of origami begin?', options: ['Japan', 'Korea', 'Thailand'], a: 'Japan' },
     { q: 'What dish originated in Naples, Italy?', options: ['Paella', 'Pizza', 'Couscous'], a: 'Pizza' },
-    { q: 'Which language has the most native speakers?', options: ['English', 'Spanish', 'Mandarin Chinese'], a: 'Mandarin Chinese' }
+    { q: 'Which language has the most native speakers?', options: ['English', 'Spanish', 'Mandarin Chinese'], a: 'Mandarin Chinese' },
+    { q: 'Which country is famous for the pyramids of Giza?', options: ['Egypt', 'Jordan', 'Morocco'], a: 'Egypt' },
+    { q: 'Where is the city of Marrakech located?', options: ['Tunisia', 'Morocco', 'Lebanon'], a: 'Morocco' },
+    { q: 'What is the traditional Japanese art of flower arranging?', options: ['Ikebana', 'Batika', 'Kente'], a: 'Ikebana' },
+    { q: 'Which country celebrates Día de los Muertos?', options: ['Mexico', 'Chile', 'Cuba'], a: 'Mexico' },
+    { q: 'Where is the Samba dance strongly associated?', options: ['Brazil', 'Portugal', 'Argentina'], a: 'Brazil' },
+    { q: 'Which city is known for the Acropolis?', options: ['Athens', 'Rome', 'Istanbul'], a: 'Athens' },
+    { q: 'What country is the Taj Mahal located in?', options: ['India', 'Pakistan', 'Nepal'], a: 'India' }
   ];
+  const questions = randomSample(questionPool, 5);
   let index = 0;
   let score = 0;
 
   function render() {
     const item = questions[index];
     gameContent.innerHTML = `<p>Question ${index + 1} of ${questions.length}</p><h3 style="font-family:Manrope;font-size:24px">${item.q}</h3>`;
-    item.options.forEach(option => {
+    shuffled(item.options).forEach(option => {
       const button = document.createElement('button');
       button.className = 'quiz-option';
       button.textContent = option;
@@ -286,19 +301,24 @@ function startQuiz() {
 
 function startMatch() {
   gameTitle.textContent = 'Place It!';
-  const places = [
-    { clue: 'I am famous for Machu Picchu.', answer: 'Peru' },
-    { clue: 'I am the home of the pyramids of Giza.', answer: 'Egypt' },
-    { clue: 'I am known as the land of the rising sun.', answer: 'Japan' }
+  const placePool = [
+    { clue: 'I am famous for Machu Picchu.', answer: 'Peru', distractors: ['Chile', 'Bolivia'] },
+    { clue: 'I am home to the pyramids of Giza.', answer: 'Egypt', distractors: ['Jordan', 'Greece'] },
+    { clue: 'I am known as the land of the rising sun.', answer: 'Japan', distractors: ['China', 'South Korea'] },
+    { clue: 'I am where the city of Marrakech is located.', answer: 'Morocco', distractors: ['Tunisia', 'Algeria'] },
+    { clue: 'I am famous for the carnival in Rio.', answer: 'Brazil', distractors: ['Argentina', 'Uruguay'] },
+    { clue: 'I am home to the Acropolis in Athens.', answer: 'Greece', distractors: ['Italy', 'Turkey'] },
+    { clue: 'I am where the Taj Mahal stands.', answer: 'India', distractors: ['Nepal', 'Pakistan'] },
+    { clue: 'I am known for ancient temples at Angkor Wat.', answer: 'Cambodia', distractors: ['Laos', 'Vietnam'] }
   ];
+  const places = randomSample(placePool, 5);
   let index = 0;
   let score = 0;
 
   function render() {
     const item = places[index];
     gameContent.innerHTML = `<p>${item.clue}</p><div class="match-options"></div><p id="matchStatus"></p>`;
-    const options = ['Peru', 'Egypt', 'Japan'].sort(() => Math.random() - 0.5);
-    options.forEach(option => {
+    shuffled([item.answer, ...item.distractors]).forEach(option => {
       const button = document.createElement('button');
       button.textContent = option;
       button.addEventListener('click', () => {
@@ -432,3 +452,16 @@ loginForm.addEventListener('submit', event => {
     loginError.hidden = false;
   }
 });
+
+function shuffled(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function randomSample(items, count) {
+  return shuffled(items).slice(0, Math.min(count, items.length));
+}
